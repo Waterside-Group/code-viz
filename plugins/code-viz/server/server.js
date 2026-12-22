@@ -575,6 +575,9 @@ const STATIC = {
   '/__cv/diff.js': ['diff.js', 'text/javascript; charset=utf-8'],
   '/__cv/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/__cv/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/__cv/logo-white.svg': ['logo-white.svg', 'image/svg+xml'],
+  '/__cv/logo-color.svg': ['logo-color.svg', 'image/svg+xml'],
+  '/__cv/montserrat.woff2': ['fonts/montserrat.woff2', 'font/woff2'],
 };
 
 // True when version a is newer than b ("0.10.0" > "0.9.3").

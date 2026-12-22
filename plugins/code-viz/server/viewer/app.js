@@ -279,9 +279,9 @@
   function fitAuthors(keys) {
     let name = 0;
     for (const k of keys) name = Math.max(name, textWidth(personOf(k).name, '600 12.5px'));
-    const dateW = textWidth(when(Date.UTC(2026, 11, 28, 23, 58)), '11px');
+    const dateW = textWidth(when(Date.UTC(2026, 11, 28, 23, 58)).replace(/\d/g, '0'), '11px');
     const tall = 12 + 28 + 9 + Math.max(name, dateW) + 12;
-    const single = 12 + 18 + 7 + name + 7 + textWidth('Dec 28, 2026', '11px') + 12;
+    const single = 12 + 18 + 7 + name + 5 + 6 + 7 + textWidth('Dec 00, 0000', '11px') + 12; // 5 + 6: the dot after a name; zeros stand in for tabular digits
     ui.code.style.setProperty('--au-fit', Math.ceil(clamp(Math.max(tall, single), 176, 340)) + 'px');
   }
   const blameLines = (f, text) => (authorsOn && f.blame && f.blame.text === text ? f.blame.lines : null);
@@ -534,9 +534,10 @@
     ui.fname.textContent = basename(f.file);
     ui.fpath.textContent = [f.project, dirname(f.rel)].filter(Boolean).join(' · ') || dirname(f.file) || ' ';
     ui.fpath.title = f.file;
+    ui.ficon.hidden = false;
     ui.ficon.textContent = extLabel(f.file);
     ui.stats.innerHTML = f.adds || f.dels ? '<span class="a">+' + f.adds + '</span><span class="d">−' + f.dels + '</span>' : '';
-    document.title = basename(f.file) + ' · Code Viz';
+    document.title = basename(f.file) + ' · Code Viz · Waterside Group';
   }
 
   function renderTabs() {
@@ -1416,15 +1417,15 @@
   // Service -> [color, icon]. "accent" follows the theme.
   const SVC = {
     supabase: ['#3ecf8e', 'bolt'], vercel: ['#8f8f99', 'tri'], github: ['#8b949e', 'gh'], git: ['#f05033', 'branch'],
-    npm: ['#cb3837', 'box'], node: ['#5fa04e', 'hex'], postgres: ['#4f7cc4', 'db'], http: ['#3f76d9', 'globe'],
-    python: ['#3776ab', 'term'], docker: ['#2496ed', 'box'], shell: ['#8a919b', 'term'], files: ['#8a919b', 'doc'],
-    search: ['#8a919b', 'search'], edit: ['accent', 'pen'], web: ['#3f76d9', 'globe'], agent: ['#8b5cf6', 'agent'],
-    skill: ['#c08a1e', 'spark'], browser: ['#3f76d9', 'window'], chrome: ['#3f76d9', 'window'], app: ['accent', 'window'],
+    npm: ['#cb3837', 'box'], node: ['#5fa04e', 'hex'], postgres: ['#4f7cc4', 'db'], http: ['#558fa7', 'globe'],
+    python: ['#3776ab', 'term'], docker: ['#2496ed', 'box'], shell: ['#7b919e', 'term'], files: ['#7b919e', 'doc'],
+    search: ['#7b919e', 'search'], edit: ['accent', 'pen'], web: ['#558fa7', 'globe'], agent: ['#7c6fae', 'agent'],
+    skill: ['#b8875a', 'spark'], browser: ['#558fa7', 'window'], chrome: ['#558fa7', 'window'], app: ['accent', 'window'],
     slack: ['#e01e5a', 'hash'], hubspot: ['#ff7a59', 'hub'], gmail: ['#ea4335', 'mail'], microsoft: ['#0078d4', 'grid'],
     dropbox: ['#0061ff', 'box'], canva: ['#00c4cc', 'spark'], higgsfield: ['#a855f7', 'spark'], docs: ['accent', 'doc'],
     artifact: ['accent', 'window'], anthropic: ['accent', 'spark'], xcode: ['#147efb', 'hammer'], brew: ['#e0a030', 'box'],
     stripe: ['#635bff', 'card'], aws: ['#ff9900', 'cloud'], gcloud: ['#4285f4', 'cloud'], ios: ['#147efb', 'phone'],
-    tasks: ['#8a919b', 'check'], terminal: ['#8a919b', 'term'], claude: ['accent', 'spark'], mcp: ['#8a919b', 'plug'],
+    tasks: ['#7b919e', 'check'], terminal: ['#7b919e', 'term'], claude: ['accent', 'spark'], mcp: ['#7b919e', 'plug'],
   };
   const svgIcon = (name) => '<svg viewBox="0 0 16 16" aria-hidden="true"' + (FILLED.has(name) ? ' class="f"' : '') + '>' + (ICONS[name] || ICONS.plug) + '</svg>';
   function badge(svc, label) {
@@ -1487,11 +1488,11 @@
     const projects = [...new Set([...feed.sessions.values()].filter((s) => now - s.since < STALE || s.state !== 'idle').map((s) => s.project).filter(Boolean))];
     ui.fpath.textContent = projects.length ? projects.join(' · ') : 'Waiting for Claude';
     ui.fpath.title = '';
-    ui.ficon.innerHTML = STAR;
+    ui.ficon.hidden = true; // the feed has no file; the logo stands alone
     let tools = 0;
     for (const it of feed.items.values()) if (it.kind === 'tool') tools++;
     ui.stats.innerHTML = tools ? '<span class="n">' + tools + ' tool call' + (tools === 1 ? '' : 's') + '</span>' : '';
-    document.title = 'Activity · Code Viz';
+    document.title = 'Activity · Code Viz · Waterside Group';
   }
 
   // ------------------------------------------------------------------------
@@ -1825,6 +1826,7 @@
     ui.fname.textContent = screenTitle(s);
     ui.fpath.textContent = (s.kind === 'terminal' ? s.cwd : s.kind === 'search' ? s.query : s.url) || ' ';
     ui.fpath.title = ui.fpath.textContent;
+    ui.ficon.hidden = false;
     ui.ficon.textContent = s.kind === 'terminal' ? '>_' : 'WWW';
     if (editorTerm(s)) {
       // Like a file's +adds, with stderr lines in the "modified" color.
@@ -1833,7 +1835,7 @@
         ? '<span class="n"><span class="el" data-t0="' + s.ts + '">' + tick(Date.now() - s.ts) + '</span> running</span>'
         : (n(s.output) ? '<span class="a">+' + n(s.output) + '</span>' : '') + (n(s.stderr) ? '<span class="w">+' + n(s.stderr) + '</span>' : '') + '<span class="n">' + esc(metaText(s)) + '</span>';
     } else ui.stats.innerHTML = s.ended ? '<span class="n">' + esc(STATUS_WORD[s.status] || '') + (s.durationMs != null ? ' · ' + dur(s.durationMs) : '') + '</span>' : '';
-    document.title = screenTitle(s) + ' · Code Viz';
+    document.title = screenTitle(s) + ' · Code Viz · Waterside Group';
   }
 
   // "editor" (the default) draws a command session in the code view's own rows; "retro" is
@@ -1853,7 +1855,7 @@
       tv.els = [];
     } else if (s.kind === 'terminal') {
       sui.host.innerHTML =
-        '<div class="crt ' + (['green', 'amber', 'orange'].includes(CFG.terminalColor) ? CFG.terminalColor : 'orange') + '"><div class="crt-glass' + (reduceMotion.matches ? '' : ' on') + '">' +
+        '<div class="crt ' + (['teal', 'green', 'amber', 'orange'].includes(CFG.terminalColor) ? CFG.terminalColor : 'teal') + '"><div class="crt-glass' + (reduceMotion.matches ? '' : ' on') + '">' +
         '<div class="crt-bar"><span class="crt-prog">' + esc(s.program || 'sh') + '</span><span class="crt-cwd">' + esc(s.cwd || '') + '</span><span class="crt-stat" data-k="stat"></span></div>' +
         '<div class="crt-body" data-k="body">' + (s.description ? '<div class="crt-rem"># ' + esc(s.description) + '</div>' : '') +
         '<div class="crt-line"><span class="crt-ps">' + esc(promptOf(s)) + '</span><span data-k="cmd"></span><span class="crt-cur" data-k="cur"></span></div>' +
@@ -2518,6 +2520,8 @@
     ui.demo.onclick = playDemo;
   }
 
+  // The author column is sized by measuring names, so measure again once the web font is in.
+  if (document.fonts) document.fonts.load('600 12.5px Montserrat').then(updatePeople, () => {});
   initControls();
   applySplit();
   setStatus('idle', 'Connecting');

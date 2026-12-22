@@ -27,14 +27,14 @@ const DEFAULTS = {
   terminalScreen: true,
   browserScreen: true,
   terminalStyle: 'editor',
-  terminalColor: 'orange',
+  terminalColor: 'teal',
   screenLines: 200,
   checkForUpdates: true,
   updateCheckIntervalHours: 6,
   updateOn: 'commit',
 };
 const UPDATE_ON = new Set(['commit', 'version']);
-const COLORS = new Set(['orange', 'green', 'amber']);
+const COLORS = new Set(['teal', 'orange', 'green', 'amber']);
 const STYLES = new Set(['editor', 'retro']);
 const THEMES = new Set(['auto', 'light', 'dark']);
 const PERIODS = new Set(['today', 'window']);

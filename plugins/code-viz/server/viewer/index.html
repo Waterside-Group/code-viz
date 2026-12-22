@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Viz</title>
+<title>Code Viz · Waterside Group</title>
+<meta name="description" content="Code Viz by Waterside Group: watch Claude Code work, live.">
+<meta name="theme-color" content="#2c5468">
 <link rel="icon" href="/__cv/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/__cv/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/__cv/style.css">
 <style id="focus-style"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
@@ -14,8 +17,9 @@
 </head>
 <body>
 <header class="top">
+  <div class="logo"><span><img src="/__cv/logo-white.svg" alt="Waterside Group" width="112" height="28"></span></div>
   <div class="file">
-    <div class="ficon" id="ficon" aria-hidden="true">{ }</div>
+    <div class="ficon" id="ficon" aria-hidden="true" hidden></div>
     <div class="names">
       <div class="fname" id="fname">Code Viz</div>
       <div class="fpath" id="fpath">Waiting for Claude to edit a file</div>
@@ -61,11 +65,7 @@
   </section>
   <section class="empty" id="empty">
     <div class="card">
-      <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="6" y="10" width="52" height="44" rx="9" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".35"/>
-        <path d="M16 24h14M16 32h22M16 40h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
-        <rect class="glyph-caret" x="28" y="36" width="2.5" height="9" rx="1.2"/>
-      </svg>
+      <img class="brandmark" src="/__cv/logo-color.svg" alt="Waterside Group" width="293" height="190">
       <h1>Watching Claude work</h1>
       <p>Every prompt, thought and tool call shows up in the activity feed as it happens: shell commands, database queries, deploys, browser steps. When Claude edits a file it opens here so you can watch the code change.</p>
       <ul class="checks">
